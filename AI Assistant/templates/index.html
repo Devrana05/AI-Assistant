@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Personal Assistant</title>
+    <link href="{{ url_for('static', filename='style.css') }}" rel="stylesheet">
+</head>
+<body>
+    <h1 class='main-heading'>AI Personal Assistant</h1>
+
+    <div class="container">
+        <h2>Ask your query:</h2>
+        <form id='ask-query'>
+            <input placeholder="Type your query here..." type="text" name="question" required>
+            <button type="submit">Submit query</button>
+        </form>
+        <p id="loader" style="display:none;">Processing your query...</p>
+        <p id="answer"></p>
+
+        <hr>
+
+        <h2>E-Mail Summarization</h2>
+        <form id='email-summarization'>
+            <textarea placeholder="Paste your email here..." type="text" name="email" required></textarea>
+            <button type="submit">Summarize Email</button>
+        </form>
+        <p id="summary-loader" style="display:none;">Summarizing your email...</p>
+        <p id="summary"></p>
+    </div>
+
+    <script>
+        document.getElementById('ask-query').onsubmit = async (e) => {
+            e.preventDefault();
+            let formData = new FormData(e.target);
+
+            let loader = document.getElementById('loader');
+            loader.style.display = 'block';  //show loader
+
+            let response = await fetch('/ask', {
+                method: 'POST',
+                body: formData
+            });
+
+            let data = await response.json();
+            document.getElementById('answer').innerText = data.response;
+            loader.style.display = 'none';  //hide loader
+        };
+
+        document.getElementById('email-summarization').onsubmit = async (e) => {
+            e.preventDefault();
+            let formData = new FormData(e.target);
+
+            let loader = document.getElementById('summary-loader');
+            loader.style.display = 'block';  //show loader
+
+            let response = await fetch('/summarize', {
+                method: 'POST',
+                body: formData
+            });
+
+            let data = await response.json();
+            document.getElementById('summary').innerText = data.summary;
+            loader.style.display = 'none';   //hide loader
+        };
+    </script>
+</body>
+</html>
